@@ -1,0 +1,32 @@
+- Home Automation:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: http://ha-mini.local:8123
+        description: Core smart home dashboard & automations (Bluetooth + Matter)
+        container: homeassistant
+    - Z-Wave JS UI:
+        icon: zwavejs2mqtt.png
+        href: http://ha-mini.local:8091
+        description: Z-Wave 500/700/800LR USB controller & network graph
+        container: zwave-js-ui
+    - Zigbee2MQTT:
+        icon: zigbee2mqtt.png
+        href: http://ha-mini.local:8080
+        description: "Zigbee USB coordinator & device pairing (profile: zigbee)"
+        container: zigbee2mqtt
+    - ESPHome:
+        icon: esphome.png
+        href: http://ha-mini.local:6052
+        description: "Wi-Fi & Bluetooth Proxy ESP32 device manager (profile: esphome)"
+        container: esphome
+
+- Server & Web Management:
+    - Cockpit System Admin:
+        icon: cockpit.png
+        href: https://ha-mini.local:9090
+        description: Ubuntu OS, Wi-Fi/NetworkManager, Storage, Firewall & Web Terminal
+    - Dockge Container Manager:
+        icon: dockge.png
+        href: http://ha-mini.local:5001
+        description: Manage Docker Compose stacks, updates & container logs
+        container: dockge

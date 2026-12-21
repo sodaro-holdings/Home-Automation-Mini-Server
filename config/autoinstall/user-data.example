@@ -1,0 +1,47 @@
+#cloud-config
+# Optional Ubuntu Server 24.04 LTS Autoinstall template for Datto SIRIS 4 X1 (DATTO-S4X / S4X1)
+# Place on a FAT32 USB labeled CIDATA (alongside an empty `meta-data` file) for zero-touch install.
+# Replace SSH_PUBLIC_KEY and password hash (`mkpasswd -m sha-512`) before use!
+
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: ha-mini
+    username: haadmin
+    # Generate with: mkpasswd --method=SHA-512 --rounds=4096
+    password: "$6$REPLACE_WITH_SHA512_PASSWORD_HASH"
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "ssh-ed25519 AAAA_REPLACE_WITH_YOUR_PUBLIC_KEY user@workstation"
+  network:
+    version: 2
+    ethernets:
+      any-eth:
+        match:
+          name: "en*"
+        dhcp4: true
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all
+  packages:
+    - linux-generic-hwe-24.04
+    - curl
+    - git
+    - ca-certificates
+    - network-manager
+    - bluez
+    - avahi-daemon
+    - cockpit
+    - cockpit-networkmanager
+    - cockpit-storaged
+    - ufw
+    - fail2ban
+    - unattended-upgrades
+  late-commands:
+    - curtin in-target --target=/target -- systemctl enable ssh avahi-daemon cockpit.socket bluetooth NetworkManager

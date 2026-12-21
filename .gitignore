@@ -1,0 +1,10 @@
+# Runtime secrets & local state
+.env
+data/
+backups/
+*.log
+*.bak
+.DS_Store
+
+# Generated Mosquitto password file
+config/mosquitto/passwd

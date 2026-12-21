@@ -1,0 +1,23 @@
+# Persistent udev rules for USB Z-Wave and Zigbee coordinators
+# Prevents /dev/ttyACM0 vs /dev/ttyUSB0 swapping across reboots.
+# Install to: /etc/udev/rules.d/99-home-automation-usb.rules
+
+# ── Z-Wave USB Sticks ────────────────────────────────────────────────────────
+# Aeotec Z-Stick Gen5 / Gen5+ (Sigma Designs 0658:0200)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0658", ATTRS{idProduct}=="0200", SYMLINK+="zwave", GROUP="dialout", MODE="0660"
+
+# Aeotec Z-Stick 7 / Zooz ZST10 700 / ZST39 800LR / Silicon Labs CP210x Z-Wave (10c4:ea60)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ENV{ID_SERIAL_SHORT}!="", ATTRS{product}=="*Z-Wave*|*Zooz*|*Aeotec*|*ZST*", SYMLINK+="zwave", GROUP="dialout", MODE="0660"
+
+# Zooz ZST39 800LR / Silicon Labs Nabu Casa ZWA-2 (303a:4001 or 1a86:55d4)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{product}=="*Zooz*|*Z-Wave*|*ZST39*", SYMLINK+="zwave", GROUP="dialout", MODE="0660"
+
+# ── Zigbee / Thread USB Coordinators ─────────────────────────────────────────
+# Sonoff Zigbee 3.0 USB Dongle Plus (ZBDongle-P, CP2102N)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="*Sonoff*|*Zigbee*|*ITead*", SYMLINK+="zigbee", GROUP="dialout", MODE="0660"
+
+# Sonoff ZBDongle-E / Nabu Casa SkyConnect / ZBT-1 (EFR32MG21)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{product}=="*Sonoff*|*Zigbee*|*SkyConnect*", SYMLINK+="zigbee", GROUP="dialout", MODE="0660"
+
+# Dresden Elektronik ConBee II / ConBee III (1cf1:0030)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1cf1", ATTRS{idProduct}=="0030", SYMLINK+="zigbee", GROUP="dialout", MODE="0660"

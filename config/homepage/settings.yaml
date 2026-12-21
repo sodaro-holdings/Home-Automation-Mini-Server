@@ -1,0 +1,11 @@
+title: Home Automation Mini Server
+theme: dark
+color: slate
+headerStyle: boxedWidgets
+layout:
+  Home Automation:
+    style: row
+    columns: 2
+  Server & Web Management:
+    style: row
+    columns: 2

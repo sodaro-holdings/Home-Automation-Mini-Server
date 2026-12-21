@@ -1,0 +1,205 @@
+# Home-Automation-Mini-Server — Headless Home Assistant + Radio & Web Management Stack
+# Target Hardware: Datto SIRIS 4 X1 (DATTO-S4X / S4X1 — Intel i3-7100U, 16 GB DDR4, 1 TB SSD)
+# OS: Ubuntu Server 24.04 LTS (HWE Kernel)
+
+services:
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1. Home Assistant Core (Container) — Native Bluetooth via Host D-Bus
+  #    GitHub: https://github.com/home-assistant/core
+  # ───────────────────────────────────────────────────────────────────────────
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ${DATA_DIR:-/opt/home-automation/data}/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2. Z-Wave JS UI — Z-Wave 500/700/800LR USB Controller + Web UI (:8091)
+  #    GitHub: https://github.com/zwave-js/zwave-js-ui
+  # ───────────────────────────────────────────────────────────────────────────
+  zwave-js-ui:
+    image: zwavejs/zwave-js-ui:latest
+    container_name: zwave-js-ui
+    restart: unless-stopped
+    tty: true
+    stop_signal: SIGINT
+    environment:
+      - SESSION_SECRET=${ZWAVE_SESSION_SECRET}
+      - ZWAVEJS_EXTERNAL_CONFIG=/usr/src/app/store/.config-db
+      - TZ=${TZ:-America/Chicago}
+    devices:
+      - "${ZWAVE_DEVICE:-/dev/zwave}:/dev/zwave"
+    volumes:
+      - ${DATA_DIR:-/opt/home-automation/data}/zwave-js-ui:/usr/src/app/store
+    ports:
+      - "8091:8091" # Web UI
+      - "3000:3000" # Z-Wave JS WebSocket for Home Assistant
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 3. Eclipse Mosquitto — Authenticated MQTT Broker (:1883)
+  #    GitHub: https://github.com/eclipse-mosquitto/mosquitto
+  # ───────────────────────────────────────────────────────────────────────────
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./config/mosquitto:/mosquitto/config
+      - ${DATA_DIR:-/opt/home-automation/data}/mosquitto/data:/mosquitto/data
+      - ${DATA_DIR:-/opt/home-automation/data}/mosquitto/log:/mosquitto/log
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 4. Zigbee2MQTT (Optional Profile: zigbee) — Zigbee USB Coordinator (:8080)
+  #    GitHub: https://github.com/Koenkk/zigbee2mqtt
+  # ───────────────────────────────────────────────────────────────────────────
+  zigbee2mqtt:
+    image: ghcr.io/koenkk/zigbee2mqtt:latest
+    container_name: zigbee2mqtt
+    profiles: ["zigbee"]
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-America/Chicago}
+    devices:
+      - "${ZIGBEE_DEVICE:-/dev/zigbee}:/dev/ttyACM0"
+    volumes:
+      - ${DATA_DIR:-/opt/home-automation/data}/zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mosquitto
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 5. Python Matter Server (Optional Profile: matter) — Matter over Wi-Fi/Thread
+  #    GitHub: https://github.com/home-assistant-libs/python-matter-server
+  # ───────────────────────────────────────────────────────────────────────────
+  matter-server:
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    container_name: matter-server
+    profiles: ["matter"]
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ${DATA_DIR:-/opt/home-automation/data}/matter-server:/data
+      - /run/dbus:/run/dbus:ro
+    command: --storage-path /data --paa-root-cert-dir /data/credentials --bluetooth-adapter 0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 6. ESPHome Dashboard (Optional Profile: esphome) — Wi-Fi/BLE ESP32 Nodes (:6052)
+  #    GitHub: https://github.com/esphome/esphome
+  # ───────────────────────────────────────────────────────────────────────────
+  esphome:
+    image: ghcr.io/esphome/esphome:stable
+    container_name: esphome
+    profiles: ["esphome"]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Chicago}
+    volumes:
+      - ${DATA_DIR:-/opt/home-automation/data}/esphome:/config
+      - /etc/localtime:/etc/localtime:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 7. Dockge — Web-Based Docker Compose Stack Manager (:5001)
+  #    GitHub: https://github.com/louislam/dockge
+  # ───────────────────────────────────────────────────────────────────────────
+  dockge:
+    image: louislam/dockge:1
+    container_name: dockge
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DATA_DIR:-/opt/home-automation/data}/dockge:/app/data
+      - /opt/home-automation:/opt/stacks
+    environment:
+      - DOCKGE_STACKS_DIR=/opt/stacks
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 8. Homepage — Unified Web Dashboard on Boot (:3001 & via Caddy :80/:443)
+  #    GitHub: https://github.com/gethomepage/homepage
+  # ───────────────────────────────────────────────────────────────────────────
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=*
+    volumes:
+      - ./config/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 9. Caddy — Local Reverse Proxy & Automatic Local TLS (:80 / :443)
+  #    GitHub: https://github.com/caddyserver/caddy
+  # ───────────────────────────────────────────────────────────────────────────
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR:-/opt/home-automation/data}/caddy/data:/data
+      - ${DATA_DIR:-/opt/home-automation/data}/caddy/config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

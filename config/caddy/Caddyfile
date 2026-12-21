@@ -1,0 +1,21 @@
+# Caddy Local Reverse Proxy — Serves Unified Dashboard on :80 and Local TLS on :443
+# Access http://<server-ip>/ or http://ha-mini.local/ right on boot.
+
+:80 {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy 127.0.0.1:3001
+}
+
+https://ha-mini.local {
+	tls internal
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy 127.0.0.1:3001
+}
