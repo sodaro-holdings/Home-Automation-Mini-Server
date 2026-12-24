@@ -29,6 +29,7 @@ LAN_SUBNETS=("192.168.0.0/16" "10.0.0.0/8" "172.16.0.0/12" "100.64.0.0/10")
 for net in "${LAN_SUBNETS[@]}"; do
   ufw allow from "${net}" to any port 80 proto tcp comment 'Caddy HTTP Dashboard'
   ufw allow from "${net}" to any port 443 proto tcp comment 'Caddy HTTPS Dashboard'
+  ufw allow from "${net}" to any port 3001 proto tcp comment 'Homepage Direct UI'
   ufw allow from "${net}" to any port 8123 proto tcp comment 'Home Assistant'
   ufw allow from "${net}" to any port 9090 proto tcp comment 'Cockpit Web Admin'
   ufw allow from "${net}" to any port 5001 proto tcp comment 'Dockge Container UI'

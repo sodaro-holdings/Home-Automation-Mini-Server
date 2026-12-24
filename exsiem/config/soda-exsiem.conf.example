@@ -1,0 +1,27 @@
+# Soda-ExSIEM settings. Copy to config/soda-exsiem.conf and edit before running any script.
+# Every script reads this file. Nothing in it is secret: ExSIEM writes its own secrets to /opt/exsiem/.env.
+
+# ExSIEM source: the exact commit to install. Read its CHANGELOG.md before you move this forward.
+EXSIEM_REPO="https://github.com/ExSIEM/ExSIEM.git"
+EXSIEM_REF="0a9542ae64926aa6c95dce5b72289daedfb8ed91"          # main on 2026-12-23 (version 2.1406.0 line)
+EXSIEM_SRC="/opt/src/ExSIEM"  # root-owned clone the installer runs from
+
+# Who may reach the server. Space-separated IPv4 CIDRs. Replace the examples.
+ADMIN_CIDRS="192.168.10.0/24"     # SSH (22) and the web console (80 redirect, 443)
+SYSLOG_CIDRS="192.168.10.0/24"    # log senders: syslog 5514 UDP and TCP
+
+# Web console certificate: self-signed (default) or own.
+TLS_MODE="self-signed"
+TLS_CERT=""            # own: full-chain PEM path
+TLS_KEY=""             # own: private key PEM path
+TLS_SERVER_NAME=""     # optional DNS name, e.g. siem.example.internal
+
+# Installer options.
+NO_PHONE_HOME="yes"    # yes = pass --no-phone-home (installer still uses the network for packages)
+ENABLE_BEATS="no"      # yes = open the Beats listener on 5044. Leave no unless you set a token or client CA.
+
+# Syslog: yes = only accept senders that have a Log Source in the console (SYSLOG_REQUIRE_SOURCE_MATCH=1).
+STRICT_SYSLOG="no"
+
+# Where 60-backup-secrets.sh writes its archive (root-only). Copy the archive off the server.
+SECRETS_BACKUP_DIR="/root/exsiem-secrets"

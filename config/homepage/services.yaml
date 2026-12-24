@@ -30,3 +30,7 @@
         href: http://ha-mini.local:5001
         description: Manage Docker Compose stacks, updates & container logs
         container: dockge
+    - ExSIEM Security Console:
+        icon: siem.png
+        href: https://ha-mini.local/
+        description: "Hardened Soda-ExSIEM open-source SIEM (optional: scripts/install-exsiem.sh)"

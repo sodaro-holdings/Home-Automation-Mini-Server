@@ -105,6 +105,21 @@ Then apply from **Dockge** (`:5001`) or `cd /opt/home-automation && sudo docker 
 
 ---
 
+## Optional: Hardened ExSIEM SIEM (`Soda-ExSIEM`)
+
+This repository bundles [`sodaro-holdings/Soda-ExSIEM`](https://github.com/sodaro-holdings/Soda-ExSIEM) in [`exsiem/`](exsiem/) for adding a hardened, pinned-commit **ExSIEM** open-source SIEM directly onto your Ubuntu Server 24.04 LTS host (PostgreSQL + Nginx HTTPS + scoped UFW firewall + secret backup):
+
+```bash
+cd /opt/home-automation
+sudo bash scripts/install-exsiem.sh
+```
+
+- Automatically detects your LAN + Tailscale (`100.64.0.0/10`) CIDRs for `ADMIN_CIDRS` / `SYSLOG_CIDRS`.
+- Stops Caddy so ExSIEM's Nginx HTTPS console binds `:80`/`:443` cleanly (Homepage stays available at `http://ha-mini.local:3001`).
+- Runs the full Soda-ExSIEM pipeline (`00-preflight.sh` → `20-install-exsiem.sh` → `30-lockdown-firewall.sh` → `40-verify.sh` → `60-backup-secrets.sh`).
+
+---
+
 ## Security Architecture
 
 - **Zero exposed public ports**: UFW denies all inbound traffic by default and restricts all web UIs (`80`, `443`, `8123`, `9090`, `5001`, `8091`, `8080`, `6052`, `1883`) to private RFC1918 LAN subnets + Tailscale (`100.64.0.0/10`).

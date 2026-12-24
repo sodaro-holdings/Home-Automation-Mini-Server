@@ -132,8 +132,10 @@ if [[ "${REPO_DIR}" != "${INSTALL_DIR}" ]]; then
   cp -a "${REPO_DIR}/.env.example" "${INSTALL_DIR}/"
   cp -a "${REPO_DIR}/config" "${INSTALL_DIR}/"
   cp -a "${REPO_DIR}/scripts" "${INSTALL_DIR}/"
+  [[ -d "${REPO_DIR}/exsiem" ]] && cp -a "${REPO_DIR}/exsiem" "${INSTALL_DIR}/"
 fi
 chmod +x "${INSTALL_DIR}/scripts/"*.sh
+[[ -d "${INSTALL_DIR}/exsiem/scripts" ]] && chmod +x "${INSTALL_DIR}/exsiem/scripts/"*.sh
 
 # Generate .env with secure random secrets if not already present
 ENV_FILE="${INSTALL_DIR}/.env"

@@ -1,0 +1,9 @@
+config/soda-exsiem.conf
+*.env
+.env*
+*.key
+*.pem
+*.tar.gz
+*.gpg
+.trial-credentials
+.DS_Store
